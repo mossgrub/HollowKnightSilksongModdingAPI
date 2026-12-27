@@ -10,7 +10,7 @@ namespace BepInEx.Preloader.RuntimeFixes
 	{
 		public static void Apply()
 		{
-			HarmonyInterop.Initialize(Paths.CachePath);
+			HarmonyInterop.Initialize(Paths.CachePath, Paths.BepInExAssemblyDirectory);
 			HarmonyLib.Harmony.CreateAndPatchAll(typeof(HarmonyInteropFix), "org.bepinex.fixes.harmonyinterop");
 		}
 
