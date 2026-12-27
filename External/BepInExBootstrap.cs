@@ -46,15 +46,21 @@ namespace Modding
 		};
 
 		private static readonly string[] RequiredAssemblies =
-		{
-			"BepInEx.dll",
-			"BepInEx.Preloader.dll",
-			"Mono.Cecil.dll",
-			"0Harmony.dll",
-			"HarmonyXInterop.dll",
-			"MonoMod.Utils.dll",
-			"MonoMod.RuntimeDetour.dll"
-		};
+        {
+            "BepInEx.dll",
+            "BepInEx.Preloader.dll",
+            "Mono.Cecil.dll",
+            "0Harmony.dll",
+            "HarmonyXInterop.dll",
+            "MonoMod.Utils.dll",
+            "MonoMod.RuntimeDetour.dll",
+            "Silksong.ModMenu.dll",
+            "UnityHelper.dll",
+            "WavLib.dll",
+            "com.github.MonoDetour.dll",
+            "com.github.MonoDetour.Bindings.Reorg.dll",
+            "com.github.MonoDetour.Reflection.dll"
+        };
 
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 		private static void Initialize()
