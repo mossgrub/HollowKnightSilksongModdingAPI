@@ -1,0 +1,5 @@
+-langVersion:10.0
+-define:NETSTANDARD
+-define:NETSTANDARD2_0
+-define:MONOMOD_UTILS
+-define:CECIL0_11
