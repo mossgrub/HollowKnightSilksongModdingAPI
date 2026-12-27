@@ -347,13 +347,23 @@ namespace BepInEx.Bootstrap
 
 				UnityEngine.Object.DontDestroyOnLoad(ManagerObject);
 
-				var pluginsToLoad = TypeLoader.FindPluginTypes(Paths.PluginPath, ToPluginInfo, HasBepinPlugins, "chainloader");
-				foreach (var keyValuePair in pluginsToLoad)
-					foreach (var pluginInfo in keyValuePair.Value)
-						pluginInfo.Location = keyValuePair.Key;
-				var pluginInfos = pluginsToLoad.SelectMany(p => p.Value).ToList();
-				var loadedAssemblies = new Dictionary<string, Assembly>();
+				var corePlugins = TypeLoader.FindPluginTypes(Paths.BepInExAssemblyDirectory, ToPluginInfo, HasBepinPlugins, "core_chainloader");
+				var externalPlugins = TypeLoader.FindPluginTypes(Paths.PluginPath, ToPluginInfo, HasBepinPlugins, "chainloader");
+				var pluginInfos = new List<PluginInfo>();
 
+				foreach (var source in new[] { corePlugins, externalPlugins })
+				{
+					foreach (var keyValuePair in source)
+					{
+						foreach (var pluginInfo in keyValuePair.Value)
+						{
+							pluginInfo.Location = keyValuePair.Key;
+							pluginInfos.Add(pluginInfo);
+						}
+					}
+				}
+
+				var loadedAssemblies = new Dictionary<string, Assembly>();
 				Logger.LogInfo($"{pluginInfos.Count} plugin{(pluginInfos.Count == 1 ? "" : "s")} to load");
 
 				// We use a sorted dictionary to ensure consistent load order
