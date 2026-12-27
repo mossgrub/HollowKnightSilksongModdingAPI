@@ -1,2 +1,5 @@
-# HollowKnightSilksongModdingAPI
-Mobile custom Modding API for mods!
+<div align="center">
+  <img src="ModdingAPI.png" alt="ModdingAPI" width="100" />
+  <h1>Hollow Knight: Silksong Modding API</h1>
+  <p>Mobile custom Modding API for mods!</p>
+</div>
