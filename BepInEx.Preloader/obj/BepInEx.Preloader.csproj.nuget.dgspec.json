@@ -1,0 +1,155 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx.Preloader\\BepInEx.Preloader.csproj": {}
+  },
+  "projects": {
+    "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx.Preloader\\BepInEx.Preloader.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx.Preloader\\BepInEx.Preloader.csproj",
+        "projectName": "BepInEx.Preloader",
+        "projectPath": "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx.Preloader\\BepInEx.Preloader.csproj",
+        "packagesPath": "C:\\Users\\ryren\\.nuget\\packages\\",
+        "outputPath": "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx.Preloader\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\ryren\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net35"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net35": {
+            "framework": "net35",
+            "targetAlias": "net35",
+            "projectReferences": {
+              "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx\\BepInEx.csproj": {
+                "projectPath": "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx\\BepInEx.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.400"
+      },
+      "frameworks": {
+        "net35": {
+          "framework": "net35",
+          "targetAlias": "net35",
+          "dependencies": {
+            "HarmonyX": {
+              "target": "Package",
+              "version": "[2.9.0, )"
+            },
+            "Microsoft.NETFramework.ReferenceAssemblies": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.3, )",
+              "autoReferenced": true
+            },
+            "Mono.Cecil": {
+              "target": "Package",
+              "version": "[0.10.4, )"
+            },
+            "MonoMod.RuntimeDetour": {
+              "target": "Package",
+              "version": "[22.1.29.1, )"
+            },
+            "MonoMod.Utils": {
+              "target": "Package",
+              "version": "[22.1.29.1, )"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.403\\RuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx\\BepInEx.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx\\BepInEx.csproj",
+        "projectName": "BepInEx",
+        "projectPath": "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx\\BepInEx.csproj",
+        "packagesPath": "C:\\Users\\ryren\\.nuget\\packages\\",
+        "outputPath": "C:\\Unity Hub\\Projects\\Hollow Knight Silksong\\Assets\\Scripts\\Assembly-CSharp\\Modding\\BepInEx\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\ryren\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net35"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net35": {
+            "framework": "net35",
+            "targetAlias": "net35",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.400"
+      },
+      "frameworks": {
+        "net35": {
+          "framework": "net35",
+          "targetAlias": "net35",
+          "dependencies": {
+            "HarmonyX": {
+              "target": "Package",
+              "version": "[2.9.0, )"
+            },
+            "Microsoft.NETFramework.ReferenceAssemblies": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.3, )",
+              "autoReferenced": true
+            },
+            "Mono.Cecil": {
+              "target": "Package",
+              "version": "[0.10.4, )"
+            },
+            "MonoMod.RuntimeDetour": {
+              "target": "Package",
+              "version": "[22.1.29.1, )"
+            },
+            "MonoMod.Utils": {
+              "target": "Package",
+              "version": "[22.1.29.1, )"
+            },
+            "UnityEngine": {
+              "include": "Compile",
+              "target": "Package",
+              "version": "[5.6.1, )"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.403\\RuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+    "name": "BepInEx",
+    "rootNamespace": "",
+    "references": [
+        "GUID:35f5467318825b74d94345bdb1a351d4"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Mono.Cecil.dll",
+        "0Harmony.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
