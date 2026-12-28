@@ -64,11 +64,6 @@ namespace Modding
             LoadCriticalAssemblies();
             Exception runtimeFixException = RuntimeInitializer.Initialize();
             Chainloader.Initialize(null, false);
-            if (runtimeFixException != null)
-            {
-                _bootstrapLogger.LogWarning("Failed to apply HarmonyInterop fixes.");
-                _bootstrapLogger.LogError(runtimeFixException);
-            }
             ChainloaderStartup.Schedule();
         }
         catch (Exception ex)
