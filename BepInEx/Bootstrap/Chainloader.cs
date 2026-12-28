@@ -34,6 +34,8 @@ namespace BepInEx.Bootstrap
 
 		public sealed class PluginLoadFailure
 		{
+			public string GUID { get; private set; }
+
 			public string Name { get; private set; }
 
 			public string Version { get; private set; }
@@ -42,8 +44,9 @@ namespace BepInEx.Bootstrap
 
 			public PluginFailureReason Reason { get; private set; }
 
-			public PluginLoadFailure(string name, string version, string location, PluginFailureReason reason)
+			public PluginLoadFailure(string guid, string name, string version, string location, PluginFailureReason reason)
 			{
+				GUID = guid;
 				Name = name;
 				Version = version;
 				Location = location;
@@ -65,6 +68,28 @@ namespace BepInEx.Bootstrap
 		public static bool VanillaModeActive { get; private set; }
 
 		private static readonly List<BaseUnityPlugin> _plugins = new List<BaseUnityPlugin>();
+
+		private static readonly HashSet<string> BuiltInPluginGuids = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+		{
+			"org.silksong-modding.modmenu",
+			"org.silksong-modding.unityhelper"
+		};
+
+		private static readonly HashSet<string> BuiltInPluginLogSources = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+		{
+			"ModMenu",
+			"UnityHelper"
+		};
+
+		public static bool IsBuiltInPlugin(string guid)
+		{
+			return !string.IsNullOrEmpty(guid) && BuiltInPluginGuids.Contains(guid);
+		}
+
+		public static bool IsBuiltInPluginLogSource(string sourceName)
+		{
+			return !string.IsNullOrEmpty(sourceName) && BuiltInPluginLogSources.Contains(sourceName);
+		}
 
 		// In some rare cases calling Application.unityVersion seems to cause MissingMethodException
 		// if a preloader patch applies Harmony patch to Chainloader.Initialize.
@@ -139,14 +164,25 @@ namespace BepInEx.Bootstrap
 		/// </summary>
 		public static void PrepareLogFile()
 		{
-			if (string.IsNullOrEmpty(Paths.LogPath))
-				throw new InvalidOperationException("The Modding API log path has not been initialized.");
-
+			if (string.IsNullOrEmpty(Paths.LogPath)) throw new InvalidOperationException("Path has not been initialized.");
 			string directory = Path.GetDirectoryName(Paths.LogPath);
-			if (!string.IsNullOrEmpty(directory))
-				Directory.CreateDirectory(directory);
-
-			FileMode mode = ConfigDiskAppend.Value ? FileMode.Append : FileMode.Create;
+			if (string.IsNullOrEmpty(directory)) throw new InvalidOperationException("Invalid Mod.log directory.");
+			Directory.CreateDirectory(directory);
+			bool appendLog = ConfigDiskAppend.Value;
+			string previousLogPath = Path.Combine(directory, "Mod-prev.log");
+			if (File.Exists(Paths.LogPath))
+			{
+				if (File.Exists(previousLogPath)) File.Delete(previousLogPath);
+				if (appendLog)
+				{
+					File.Copy(Paths.LogPath, previousLogPath);
+				}
+				else
+				{
+					File.Move(Paths.LogPath, previousLogPath);
+				}
+			}
+			FileMode mode = appendLog ? FileMode.Append : FileMode.Create;
 			using (new FileStream(Paths.LogPath, mode, FileAccess.Write, FileShare.ReadWrite))
 			{
 			}
@@ -364,7 +400,8 @@ namespace BepInEx.Bootstrap
 				}
 
 				var loadedAssemblies = new Dictionary<string, Assembly>();
-				Logger.LogInfo($"{pluginInfos.Count} plugin{(pluginInfos.Count == 1 ? "" : "s")} to load");
+				int externalPluginCount = pluginInfos.Count(plugin => !IsBuiltInPlugin(plugin.Metadata.GUID));
+				Logger.LogInfo($"{externalPluginCount} plugin{(externalPluginCount == 1 ? "" : "s")} to load");
 
 				// We use a sorted dictionary to ensure consistent load order
 				var dependencyDict = new SortedDictionary<string, IEnumerable<string>>(StringComparer.InvariantCultureIgnoreCase);
@@ -478,7 +515,10 @@ namespace BepInEx.Bootstrap
 
 					try
 					{
-						Logger.LogInfo($"Loading [{pluginInfo}]");
+						if (!IsBuiltInPlugin(pluginInfo.Metadata.GUID))
+						{
+							Logger.LogInfo($"Loading [{pluginInfo}]");
+						}
 
 						if (!loadedAssemblies.TryGetValue(pluginInfo.Location, out var ass))
 							loadedAssemblies[pluginInfo.Location] = ass = Assembly.LoadFile(pluginInfo.Location);
@@ -543,7 +583,7 @@ namespace BepInEx.Bootstrap
 			bool alreadyRegistered = FailedPlugins.Any(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase) && string.Equals(x.Version, version, StringComparison.OrdinalIgnoreCase) && string.Equals(x.Location, location, StringComparison.OrdinalIgnoreCase) && x.Reason == reason);
 			if (!alreadyRegistered)
 			{
-				FailedPlugins.Add(new PluginLoadFailure(name, version, location, reason));
+				FailedPlugins.Add(new PluginLoadFailure(pluginInfo.Metadata.GUID, name, version, location, reason));
 			}
 			if (!FailedPluginNames.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
 			{
