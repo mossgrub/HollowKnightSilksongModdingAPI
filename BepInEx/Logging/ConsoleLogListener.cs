@@ -1,5 +1,6 @@
 using System;
 using BepInEx.Configuration;
+using BepInEx.Bootstrap;
 
 namespace BepInEx.Logging
 {
@@ -13,8 +14,12 @@ namespace BepInEx.Logging
 		/// <inheritdoc />
 		public void LogEvent(object sender, LogEventArgs eventArgs)
 		{
+			if (Chainloader.IsBuiltInPluginLogSource(eventArgs.Source != null ? eventArgs.Source.SourceName : null))
+				return;
+
 			if (!WriteUnityLogs && sender is UnityLogSource)
 				return;
+				
 			if ((eventArgs.Level & ConfigConsoleDisplayedLevel.Value) == 0)
 				return;
 			

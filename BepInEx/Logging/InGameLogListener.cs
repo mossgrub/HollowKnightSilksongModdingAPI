@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using UnityEngine;
 
@@ -14,6 +15,18 @@ namespace BepInEx.Logging
 		private const int MaxMessageCount = 25;
 
 		private const int MaxMessageLength = 120;
+
+		private const float RefWidth = 1920f;
+
+		private const float RefHeight = 1080f;
+
+		private const float PanelMaxWidth = 720f;
+
+		private const float PanelMaxHeight = 350f;
+
+		private const float Margin = 12f;
+
+		private const int FontSize = 12;
 
 		private readonly object _messagesLock = new object();
 
@@ -61,6 +74,9 @@ namespace BepInEx.Logging
 				return;
 
 			if ((eventArgs.Level & _displayedLogLevel) == 0)
+				return;
+
+			if (Chainloader.IsBuiltInPluginLogSource(eventArgs.Source != null ? eventArgs.Source.SourceName : null))
 				return;
 
 			if (!_writeUnityLog && eventArgs.Source is UnityLogSource)
@@ -130,20 +146,33 @@ namespace BepInEx.Logging
 				return;
 
 			string content;
+
 			lock (_messagesLock)
 			{
 				if (_messages.Count == 0)
 					return;
+
 				content = string.Join("\n", _messages.ToArray());
 			}
 
-			float scale = Mathf.Clamp(Screen.height / 1080f, 0.7f, 1.25f);
-			float width = Mathf.Min(Screen.width - 24f, 720f * scale);
-			float height = Mathf.Min(Screen.height * 0.42f, 350f * scale);
+			float scaleX = Screen.width / RefWidth;
+			float scaleY = Screen.height / RefHeight;
+			float scale = Mathf.Min(scaleX, scaleY);
+
+			if (scale <= 0f)
+				return;
+
+			float virtualWidth = Screen.width / scale;
+			float virtualHeight = Screen.height / scale;
+			float width = Mathf.Min(virtualWidth - Margin * 2f, PanelMaxWidth);
+			float height = Mathf.Min(virtualHeight * 0.42f, PanelMaxHeight);
+
 			if (width <= 0f || height <= 0f)
 				return;
 
-			Rect panel = new Rect(12f, Screen.height - height - 12f, width, height);
+			Matrix4x4 previousMatrix = GUI.matrix;
+			GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+			Rect panel = new Rect(Margin, virtualHeight - height - Margin, width, height);
 			Color previousColor = GUI.color;
 			GUI.color = new Color(0f, 0f, 0f, 0.72f);
 			GUI.Box(panel, GUIContent.none);
@@ -155,18 +184,19 @@ namespace BepInEx.Logging
 				_textStyle.richText = true;
 				_textStyle.wordWrap = true;
 				_textStyle.alignment = TextAnchor.LowerLeft;
-				_textStyle.fontSize = Mathf.Max(10, Mathf.RoundToInt(12f * scale));
+				_textStyle.fontSize = FontSize;
 				_textStyle.normal.textColor = Color.white;
 				_textStyle.padding = new RectOffset(0, 0, 0, 0);
 			}
 			else
 			{
-				_textStyle.fontSize = Mathf.Max(10, Mathf.RoundToInt(12f * scale));
+				_textStyle.fontSize = FontSize;
 			}
-
+			
 			GUI.BeginGroup(panel);
 			GUI.Label(new Rect(8f, 6f, panel.width - 16f, panel.height - 12f), content, _textStyle);
 			GUI.EndGroup();
+			GUI.matrix = previousMatrix;
 		}
 
 		/// <inheritdoc />

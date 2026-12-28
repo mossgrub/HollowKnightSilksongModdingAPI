@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text;
 using System.Threading;
+using BepInEx.Bootstrap;
 
 namespace BepInEx.Logging
 {
@@ -71,9 +72,12 @@ namespace BepInEx.Logging
 		/// <inheritdoc />
 		public void LogEvent(object sender, LogEventArgs eventArgs)
 		{
-			if (!WriteFromUnityLog && eventArgs.Source is UnityLogSource)
+			if (Chainloader.IsBuiltInPluginLogSource(eventArgs.Source != null ? eventArgs.Source.SourceName : null))
 				return;
 
+			if (!WriteFromUnityLog && eventArgs.Source is UnityLogSource)
+				return;
+				
 			if ((eventArgs.Level & DisplayedLogLevel) == 0)
 				return;
 
