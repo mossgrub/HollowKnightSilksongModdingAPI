@@ -98,12 +98,12 @@ namespace Modding
 		{
 			StringBuilder builder = new StringBuilder();
 			builder.AppendLine("Modding API: " + GetApiVersion());
-			var plugins = Chainloader.PluginInfos.Values.Where(plugin => plugin != null && plugin.Metadata != null && plugin.Instance != null && !string.Equals(plugin.Metadata.GUID, legacyGUID, StringComparison.OrdinalIgnoreCase)).OrderBy(plugin => plugin.Metadata.Name, StringComparer.OrdinalIgnoreCase);
+			var plugins = Chainloader.PluginInfos.Values.Where(plugin => plugin != null && plugin.Metadata != null && plugin.Instance != null && !Chainloader.IsBuiltInPlugin(plugin.Metadata.GUID) && !string.Equals(plugin.Metadata.GUID, legacyGUID, StringComparison.OrdinalIgnoreCase)).OrderBy(plugin => plugin.Metadata.Name, StringComparer.OrdinalIgnoreCase);
 			foreach (var plugin in plugins)
 			{
 				builder.AppendLine(plugin.Metadata.Name + ": " + plugin.Metadata.Version);
 			}
-			foreach (Chainloader.PluginLoadFailure failure in Chainloader.FailedPlugins.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
+			foreach (Chainloader.PluginLoadFailure failure in Chainloader.FailedPlugins.Where(failure => !Chainloader.IsBuiltInPlugin(failure.GUID)).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
 			{
 				string status;
 				switch (failure.Reason)
