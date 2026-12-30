@@ -47,6 +47,9 @@ namespace Modding
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 		private static void RuntimeInitialize()
 		{
+#if UNITY_ANDROID && !UNITY_EDITOR
+			if (!BepInExBootstrap.Scheduled) return;
+#endif
 			Initialize();
 		}
 

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+#if ENABLE_MONO
 using System.IO.Compression;
+#endif
 using System.Reflection;
 using UnityEngine;
 using BepInEx;
@@ -12,6 +14,8 @@ namespace Modding
 {
 	internal static class BepInExBootstrap
 	{
+		internal static bool Scheduled { get; private set; }
+
 		private static bool _started;
 
 		private static bool _resolverInstalled;
@@ -51,26 +55,48 @@ namespace Modding
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 		private static void Initialize()
 		{
-#if UNITY_ANDROID && !UNITY_EDITOR && ENABLE_MONO
-        if (_started) return;
-        _started = true;
-        try
-        {
-            string corePath = Path.Combine(Application.persistentDataPath, "Managed");
-            ExtractManagedAssemblies(corePath);
-            Paths.InitializeAndroidPaths(corePath);
-            Chainloader.PrepareLogFile();
-            InstallAssemblyResolver();
-            LoadCriticalAssemblies();
-            Exception runtimeFixException = RuntimeInitializer.Initialize();
-            Chainloader.Initialize(null, false);
-            ChainloaderStartup.Schedule();
-        }
-        catch (Exception ex)
-        {
-            Debug.LogException(ex);
-        }
+#if UNITY_ANDROID && !UNITY_EDITOR
+			if (_started) return;
+			_started = true;
+			try
+			{
+#if !ENABLE_MONO
+				if (Environment.GetEnvironmentVariable("SILKSONG_SHIM_BOOTSTRAP") != "managed-v1")
+				{
+					Debug.LogWarning("Mono shim not detected.");
+					return;
+				}
 #endif
+				StartAndroid();
+			}
+			catch (Exception ex)
+			{
+				Debug.LogException(ex);
+			}
+#endif
+		}
+
+		private static void StartAndroid()
+		{
+			string corePath = Path.Combine(Application.persistentDataPath, "Managed");
+#if ENABLE_MONO
+			ExtractManagedAssemblies(corePath);
+#else
+			foreach (string file in RequiredAssemblies)
+			{
+				string path = Path.Combine(corePath, file);
+				if (!File.Exists(path)) throw new FileNotFoundException("Missing shim assembly: " + file, path);
+			}
+#endif
+			Paths.InitializeAndroidPaths(corePath);
+			Chainloader.PrepareLogFile();
+			InstallAssemblyResolver();
+			LoadCriticalAssemblies();
+			Exception runtimeFixException = RuntimeInitializer.Initialize();
+			if (runtimeFixException != null) Debug.LogWarning("Harmony interop: " + runtimeFixException);
+			Chainloader.Initialize(null, false);
+			ChainloaderStartup.Schedule();
+			Scheduled = true;
 		}
 
 		private static void InstallAssemblyResolver()
@@ -106,7 +132,7 @@ namespace Modding
 				}
 				return null;
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				return null;
 			}
@@ -184,7 +210,6 @@ namespace Modding
 			return null;
 		}
 
-
 		private static Assembly TryLoadAssemblyFile(string path, AssemblyName requestedName)
 		{
 			if (!File.Exists(path)) return null;
@@ -197,7 +222,7 @@ namespace Modding
 				}
 				return Assembly.LoadFile(path);
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				return null;
 			}
@@ -215,14 +240,14 @@ namespace Modding
 				{
 					result.AddRange(Directory.GetFiles(current, "*.dll", SearchOption.TopDirectoryOnly));
 				}
-				catch (Exception ex)
+				catch (Exception)
 				{
 				}
 				try
 				{
 					foreach (string subdirectory in Directory.GetDirectories(current)) pending.Push(subdirectory);
 				}
-				catch (Exception ex)
+				catch (Exception)
 				{
 				}
 			}
@@ -240,14 +265,16 @@ namespace Modding
 				}
 				try
 				{
-					Assembly.LoadFile(assemblyPath);
+					if (FindLoadedAssembly(new AssemblyName(Path.GetFileNameWithoutExtension(assemblyName))) == null) Assembly.LoadFile(assemblyPath);
 				}
 				catch (Exception ex)
 				{
+					Debug.LogWarning("Could not preload " + assemblyName + ": " + ex.Message);
 				}
 			}
 		}
 
+#if ENABLE_MONO
 		private static void ExtractManagedAssemblies(string destination)
 		{
 			string apkPath = Application.dataPath;
@@ -307,5 +334,6 @@ namespace Modding
 			}
 			File.WriteAllText(markerPath, version);
 		}
+#endif
 	}
 }
