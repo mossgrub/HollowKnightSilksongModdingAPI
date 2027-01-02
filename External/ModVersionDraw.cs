@@ -42,6 +42,10 @@ namespace Modding
 
 		private string drawString = "";
 
+		private string fullList = "";
+
+		private string requiredLabel = "";
+
 		public static bool IsShowing { get; private set; }
 
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -97,14 +101,22 @@ namespace Modding
 			return gameVersion + "-" + modVersion;
 		}
 
-		private static string GenerateModList()
+		private string GenerateModList()
 		{
 			StringBuilder builder = new StringBuilder();
 			builder.AppendLine("Modding API: " + GetApiVersion());
 			var plugins = Chainloader.PluginInfos.Values.Where(plugin => plugin != null && plugin.Metadata != null && plugin.Instance != null && !Chainloader.IsBuiltInPlugin(plugin.Metadata.GUID) && !string.Equals(plugin.Metadata.GUID, legacyGUID, StringComparison.OrdinalIgnoreCase)).OrderBy(plugin => plugin.Metadata.Name, StringComparer.OrdinalIgnoreCase);
 			foreach (var plugin in plugins)
 			{
-				builder.AppendLine(plugin.Metadata.Name + ": " + plugin.Metadata.Version);
+				string line = plugin.Metadata.Name + ": " + plugin.Metadata.Version;
+				if (plugin.Metadata.GUID == Chainloader.DebugModGuid)
+				{
+					requiredLabel = line;
+				}
+				else
+				{
+					builder.AppendLine(line);
+				}
 			}
 			foreach (Chainloader.PluginLoadFailure failure in Chainloader.FailedPlugins.Where(failure => !Chainloader.IsBuiltInPlugin(failure.GUID)).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
 			{
@@ -129,7 +141,8 @@ namespace Modding
 				}
 				builder.AppendLine(failure.Name + " : " + status);
 			}
-			return builder.ToString().TrimEnd();
+			string list = builder.ToString().TrimEnd();
+			return requiredLabel.Length == 0 ? list : requiredLabel + Environment.NewLine + list;
 		}
 
 		private bool ReadDisplaySetting(out bool visible)
@@ -140,7 +153,9 @@ namespace Modding
 				visible = true;
 				return false;
 			}
-			visible = settings.modListDisplay == 1;
+			bool showFullList = settings.modListDisplay == 1;
+			drawString = showFullList || requiredLabel.Length == 0 ? fullList : requiredLabel;
+			visible = showFullList || requiredLabel.Length != 0;
 			return true;
 		}
 
@@ -165,7 +180,7 @@ namespace Modding
 #if UNITY_EDITOR
     if (!drawInitialized)
     {
-        drawString = "Modding API: " + GetApiVersion();
+        fullList = drawString = "Modding API: " + GetApiVersion();
         drawInitialized = true;
     }
 #else
@@ -185,12 +200,14 @@ namespace Modding
 
 				if (!drawInitialized)
 				{
-					drawString = GenerateModList();
+					fullList = GenerateModList();
+					drawString = fullList;
 					drawInitialized = true;
 				}
 			}
 			catch (Exception ex)
 			{
+				UnityEngine.Debug.LogException(ex);
 				enabled = false;
 				return;
 			}
@@ -235,6 +252,11 @@ namespace Modding
 
 		public void SetVisible(bool visible, float fadeDuration = 0.25f)
 		{
+			if (!visible && requiredLabel.Length != 0)
+			{
+				drawString = requiredLabel;
+				visible = true;
+			}
 			requestedVisible = visible;
 			if (fadeCoroutine != null)
 			{
