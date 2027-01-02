@@ -69,6 +69,18 @@ namespace BepInEx.Bootstrap
 
 		private static readonly List<BaseUnityPlugin> _plugins = new List<BaseUnityPlugin>();
 
+		public const string DebugModGuid = "io.github.hk-speedrunning.debugmod";
+		private const string ModListGuid = "org.silksong-modding.modlist";
+
+		// DebugMod 1.2.4 uses ModList for disclosure only. ModVersionDraw keeps
+		// its label visible even when the full list is disabled.
+		private static bool UsesIntegratedList(PluginInfo plugin, BepInDependency dependency)
+		{
+			Version version = plugin.Metadata.Version;
+			Version minimum = dependency.MinimumVersion;
+			return plugin.Metadata.GUID == DebugModGuid && version != null && version.Major == 1 && version.Minor == 2 && version.Build == 4 && version.Revision <= 0 && dependency.DependencyGUID == ModListGuid && minimum != null && minimum.Major == 0 && minimum.Minor == 2 && minimum.Build == 0 && minimum.Revision <= 0 && (dependency.Flags & BepInDependency.DependencyFlags.HardDependency) != 0;
+		}
+
 		private static readonly HashSet<string> BuiltInPluginGuids = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 		{
 			"org.silksong-modding.modmenu",
@@ -399,6 +411,9 @@ namespace BepInEx.Bootstrap
 					}
 				}
 
+				#if UNITY_ANDROID && !UNITY_EDITOR
+				bool hasModList = pluginInfos.Any(p => string.Equals(p.Metadata.GUID, ModListGuid, StringComparison.OrdinalIgnoreCase));
+				#endif
 				var loadedAssemblies = new Dictionary<string, Assembly>();
 				int externalPluginCount = pluginInfos.Count(plugin => !IsBuiltInPlugin(plugin.Metadata.GUID));
 				Logger.LogInfo($"{externalPluginCount} plugin{(externalPluginCount == 1 ? "" : "s")} to load");
@@ -471,6 +486,13 @@ namespace BepInEx.Bootstrap
 					{
 						bool IsHardDependency(BepInDependency dep) => (dep.Flags & BepInDependency.DependencyFlags.HardDependency) != 0;
 
+						#if UNITY_ANDROID && !UNITY_EDITOR
+						if (!hasModList && UsesIntegratedList(pluginInfo, dependency))
+						{
+							Logger.LogInfo("[ModList] DebugMod 1.2.4 uses the integrated display.");
+							continue;
+						}
+#endif
 						// If the dependency wasn't already processed, it's missing altogether
 						bool dependencyExists = processedPlugins.TryGetValue(dependency.DependencyGUID, out var pluginVersion);
 						if (!dependencyExists || pluginVersion < dependency.MinimumVersion)
